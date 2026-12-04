@@ -120,9 +120,12 @@ page and checks that no element is made from them and nothing in them runs.
 
 ## Versions
 
+Each version is kept as it was published, under `docs/v<number>/`, before the next one replaces it; `test/check.mjs`
+holds each to its checksum.
+
 | Version | Added | Removed | Try it |
 | --- | --- | --- | --- |
-| Preview 0.1 | **The player and the recipe format.** The studio's page: the simulator's Build 2.2, every case, mouse only, with Auto depth on to start. **Recipes** (`laparoscape-recipe/1`): lessons on the pelvic anatomy case and remixes of the six operations, read strictly and refused in words when they are not right. **Three ways to open one:** from the library by a short address, from a link that carries the whole recipe, and from a file. **A recipe's card:** its tier, authors, version, what it was based on and what was changed, with *Copy a link to this*, *Save it as a file* and *All simulations*. **Four tiers**, decided by where a recipe was loaded from. **A front page** that lists the library. **Two examples** in the library. Settings saved under the studio's own names, so that the simulator at the same web address keeps its own | From the simulator's page as copied: hand control (its switch, its panel, its calibration sheet, its camera code and the *Begin with hand control* button), by leaving its file out and cutting its parts from the page template as the page is built. Nothing of the simulator's source is changed | [Preview 0.1](https://phillintheblank.github.io/studio/) |
+| Preview 0.1 | **The player and the recipe format.** The studio's page: the simulator's Build 2.2, every case, mouse only, with Auto depth on to start. **Recipes** (`laparoscape-recipe/1`): lessons on the pelvic anatomy case and remixes of the six operations, read strictly and refused in words when they are not right. **Three ways to open one:** from the library by a short address, from a link that carries the whole recipe, and from a file. **A recipe's card:** its tier, authors, version, what it was based on and what was changed, with *Copy a link to this*, *Save it as a file* and *All simulations*. **Four tiers**, decided by where a recipe was loaded from. **A front page** that lists the library. **Two examples** in the library. Settings saved under the studio's own names, so that the simulator at the same web address keeps its own | From the simulator's page as copied: hand control (its switch, its panel, its calibration sheet, its camera code and the *Begin with hand control* button), by leaving its file out and cutting its parts from the page template as the page is built. Nothing of the simulator's source is changed | [Preview 0.1](https://phillintheblank.github.io/studio/v0.1/) |
 
 ### Code size
 

@@ -36,6 +36,13 @@ ok('the page names itself, asks search engines not to list it, and loads nothing
 const nonAscii = fs.readdirSync(path.join(root, 'src')).filter(f => /[^\x00-\x7f]/.test(read('src/' + f)));
 ok('the studio\'s source is plain ASCII (special characters are written as escapes)', !nonAscii.length, nonAscii);
 
+// ---- versions kept as they were published ----
+// Each is its page as published, with the three addresses it loads from (the 3D library, a library recipe, the
+// library's list) pointing one folder up.
+const FROZEN = { 'v0.1': '419142e204057494158a796aab85a87f96026f0035ef65bcbaf87f4786aeb401' };
+const moved = Object.keys(FROZEN).filter(v => !fs.existsSync(path.join(root, 'docs', v, 'index.html')) || sha('docs/' + v + '/index.html') !== FROZEN[v]);
+ok('the versions kept under docs/ are as they were published: ' + Object.keys(FROZEN).join(', '), !moved.length, moved);
+
 // ---- the recipe format ----
 const T = recipeTools(), lesson = JSON.parse(read('docs/library/community/ureter-at-hysterectomy.json')), remix = JSON.parse(read('docs/library/community/ectopic-short-prompts.json'));
 const err = (base, change) => { const r = JSON.parse(JSON.stringify(base)); change(r); return T.recipeRead(r).error || ''; };
