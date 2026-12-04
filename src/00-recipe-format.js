@@ -4,7 +4,7 @@
 // addresses. This file is the whole of the format: what a recipe may contain (recipeRead), how its words are made
 // safe to show (recipeShown), and how one is packed into a link and unpacked again (recipePack, recipeUnpack). It uses
 // nothing of the page, so the build and the checks run it as well.
-const RECIPE_FORMAT = 'laparoscape-recipe/1';
+const RECIPE_FORMAT = 'laparoscape-recipe/2'; // what the studio writes. Format 1 is read too: it is format 2 without a stop's look
 const RECIPE_TIERS = ['official', 'reviewed', 'validated', 'community']; // a recipe's tier is the folder of the library it is kept in; one that comes in a link or a file is community
 const RECIPE_BASES = { anat: 'lesson', tlh: 'remix', myo: 'remix', ect: 'remix', cyst: 'remix', lsh: 'remix', scp: 'remix' }; // the simulator's cases, and the kind of recipe each can carry
 const RECIPE_MAX = 120000; // the most a recipe may be, as text, in characters
@@ -41,19 +41,21 @@ function recipeRead(src) {
     return v;
   };
   const names = (v, n, what) => { if (v == null) return undefined; if (!Array.isArray(v) || v.length > n) bad(what + ' must be a short list of names.'); return v.map(x => name(x, what, true)); };
+  const num = (v, what) => { if (v == null) return undefined; if (typeof v !== 'number' || !isFinite(v) || Math.abs(v) > 20) bad(what + ' must be given in small numbers.'); return Math.round(v * 100) / 100; };
   const date = (v, what) => { if (v == null) return undefined; if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(v)) bad(what + ' must be a date written as 2026-12-31.'); return v; };
   const list = (v, n, what, each) => { if (v == null) return undefined; if (!Array.isArray(v)) bad(what + ' must be a list.'); if (v.length > n) bad(what + ' has ' + v.length + ' entries, and the most is ' + n + '.'); return v.map((x, i) => { if (!isObj(x)) bad(what + ', entry ' + (i + 1) + ', is not filled in.'); return each(x, what + ', entry ' + (i + 1)); }); };
   const put = (o, k, v) => { if (v !== undefined) o[k] = v; };
   try {
-    if (!isObj(src) || typeof src.format !== 'string' || !/^laparoscape-recipe\/\d+$/.test(src.format)) bad('This is not a laparoscape recipe.');
-    if (src.format !== RECIPE_FORMAT) bad('This recipe was made with a newer studio than this page.');
+    if (!isObj(src) || typeof src.format !== 'string' || !/^laparoscape-recipe\/[1-9]\d{0,3}$/.test(src.format)) bad('This is not a laparoscape recipe.');
+    const fmt = +src.format.split('/')[1];
+    if (fmt > +RECIPE_FORMAT.split('/')[1]) bad('This recipe was made with a newer studio than this page.');
     if (JSON.stringify(src).length > RECIPE_MAX) bad('This recipe is too large.');
     const base = name(src.base, 'The case the recipe is built on', true), kind = RECIPE_BASES[base];
     if (!Object.prototype.hasOwnProperty.call(RECIPE_BASES, base)) bad('The recipe is built on "' + base + '", which is not one of the simulator\'s cases.');
     if (src.kind !== kind) bad('A recipe built on that case must be a ' + kind + '.');
     const common = ['format', 'engine', 'kind', 'base', 'title', 'summary', 'authors', 'version', 'updated', 'basedOn', 'changes', 'review', 'evidence'];
     only(src, common.concat(kind === 'lesson' ? ['intro', 'pathology', 'stops'] : ['brief', 'steps']), 'The recipe');
-    const out = { format: RECIPE_FORMAT, engine: text(src.engine, 8, 'The simulator build the recipe was made on', true), kind, base, title: text(src.title, 120, 'The title', true) };
+    const out = { format: src.format, engine: text(src.engine, 8, 'The simulator build the recipe was made on', true), kind, base, title: text(src.title, 120, 'The title', true) };
     if (!/^\d+\.\d+$/.test(out.engine)) bad('The simulator build the recipe was made on must be a number such as 2.2.');
     put(out, 'summary', text(src.summary, 240, 'The summary'));
     out.authors = lines(src.authors, 100, 8, 'The list of authors', true);
@@ -83,11 +85,21 @@ function recipeRead(src) {
         out.pathology = p;
       }
       out.stops = list(src.stops, 80, 'The list of stops', (x, w) => {
-        only(x, ['structure', 'side', 'view', 'name', 'find', 'why'], w);
+        only(x, ['structure', 'side', 'view', 'name', 'find', 'why'].concat(fmt > 1 ? ['look'] : []), w);
         const s = { structure: name(x.structure, w + ': the structure', true) };
         if (x.side != null) { if (x.side !== 'R' && x.side !== 'L') bad(w + ': the side must be R or L.'); s.side = x.side; }
         put(s, 'view', name(x.view, w + ': the view')); put(s, 'name', text(x.name, 80, w + ': the name'));
         put(s, 'find', lines(x.find, 500, 6, w + ': where to find it')); put(s, 'why', text(x.why, 900, w + ': why it matters'));
+        if (x.look != null) { // how the picture is set on arriving at the stop, where its maker changed it from the view's own
+          const L = x.look, l = {}, v = w + ': the look of the picture';
+          if (!isObj(L)) bad(v + ' is not filled in.');
+          only(L, ['pan', 'zoom', 'uterus', 'pressP'], v);
+          if (L.pan != null) { if (!Array.isArray(L.pan) || L.pan.length !== 2) bad(v + ': where the scope is aimed must be two numbers.'); l.pan = L.pan.map(n => num(n, v)); }
+          put(l, 'zoom', num(L.zoom, v));
+          if (L.uterus != null) { if (!isObj(L.uterus)) bad(v + ': the position of the uterus is not filled in.'); only(L.uterus, ['yaw', 'pitch', 'push'], v); const u = {}; for (const k of ['yaw', 'pitch', 'push']) put(u, k, num(L.uterus[k], v)); l.uterus = u; }
+          if (L.pressP != null) { if (typeof L.pressP !== 'boolean') bad(v + ': whether P is pressed must be yes or no.'); if (L.pressP) l.pressP = true; }
+          if (Object.keys(l).length) s.look = l;
+        }
         return s;
       });
       if (!out.stops || !out.stops.length) bad('A lesson needs at least one stop.');

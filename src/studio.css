@@ -26,3 +26,36 @@
 .lib-row b{display:block;font-weight:600}
 .lib-row small{display:block;color:var(--muted);font-size:12.5px}
 .recipe #caseList{display:none}
+/* the lesson builder: its panel in place of the learner's card and list, and the page as a learner sees it */
+.tier.draft{color:var(--text);border-color:var(--text)}
+#mkBack{display:none}.preview #mkBack{display:inline-block;padding:5px 12px;font-size:13px}
+.build .stepcard,.build #side>.block,.build #btnRestart,.preview .mk{display:none}
+@media (min-width:1100px){.build main{grid-template-columns:minmax(0,1fr) 440px}}
+.mk{display:grid;gap:10px;font-size:13.5px}
+.mk-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.mk h2{margin:0;font:600 22px/1.1 var(--display);letter-spacing:.03em;text-transform:uppercase}
+.mk h3{margin:8px 0 0;font:600 12px var(--body);letter-spacing:.09em;text-transform:uppercase;color:var(--accent)}
+.mk h4{margin:10px 0 4px;font:500 11.5px var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+#mkSaved{color:var(--muted);font-size:12px}
+.mk details{border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:var(--panel)}
+.mk summary{cursor:pointer;color:var(--text);font-size:13px}
+.mk label{display:grid;gap:4px;margin-top:9px;color:var(--muted);font-size:12.5px}
+.mk input:not([type=checkbox]),.mk textarea,.mk select{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;font:14px/1.4 var(--body);padding:7px 9px;resize:vertical}
+.mk ::placeholder{color:#5d707b;opacity:1}
+.mk .fine,.mk .notice{margin:6px 0 0;max-width:none}.mk a{color:var(--accent)}
+.mk-lab{margin:10px 0 0;color:var(--muted);font-size:12.5px}span.mk-lab{margin:0 4px 0 0}
+.mk-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px}
+#mkStops{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+#mkStops li{display:flex;gap:4px;align-items:stretch}
+.mk-name{flex:1;min-width:0;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 10px;color:var(--muted)}
+#mkStops li.on .mk-name{color:var(--text);border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
+.mk-ic{flex:none;width:30px;background:transparent;border:1px solid var(--line);border-radius:6px;color:var(--muted)}.mk-ic:hover:enabled{color:var(--text);border-color:var(--accent)}.mk-ic:disabled{opacity:.3;cursor:default}
+#mkPick{border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--panel)}
+#mkMenu{max-height:240px;overflow:auto;margin-top:6px}
+.mk-opt{display:block;width:100%;text-align:left;background:transparent;border:0;border-radius:5px;padding:4px 8px;color:var(--text)}.mk-opt:hover{background:var(--panel-2)}.mk-opt small{color:var(--muted)}
+#mkStop{border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:8px;padding:4px 12px 12px;background:var(--panel)}
+.mk-foot{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:4px}.mk-foot .ghost,#mkShareBox .ghost{padding:8px 12px;color:var(--text);text-decoration:none}
+#mkShareBox{border:1px solid var(--line);border-radius:8px;padding:4px 12px 12px;background:var(--panel)}
+.mk .mk-check{display:flex;gap:8px;align-items:flex-start;color:var(--text);font-size:13.5px}.mk-check input{margin-top:3px;flex:none}
+.mk .primary:disabled,.mk .ghost:disabled{opacity:.4;cursor:default}
+.rcp .cta a.primary{text-decoration:none;color:var(--accent-ink)}

@@ -21,7 +21,7 @@ function tiersRoot() {
   fs.writeFileSync(path.join(dir, 'library/index.json'), library(path.join(dir, 'library')));
   return dir;
 }
-const TESTS = { home: {}, lesson: { QUERY: 'r=community/ureter-at-hysterectomy' }, remix: {}, safety: {}, tiers: { ROOT: () => tiersRoot() } };
+const TESTS = { home: {}, lesson: { QUERY: 'r=community/ureter-at-hysterectomy' }, remix: {}, safety: {}, tiers: { ROOT: () => tiersRoot() }, make: { QUERY: 'make' } };
 const want = process.argv.slice(2).length ? process.argv.slice(2) : ['check'].concat(Object.keys(TESTS)), streams = Math.min(2, +process.env.STREAMS || 1);
 const run = name => new Promise(done => {
   const env = Object.assign({}, process.env); for (const k in TESTS[name] || {}) env[k] = typeof TESTS[name][k] === 'function' ? TESTS[name][k]() : TESTS[name][k];
