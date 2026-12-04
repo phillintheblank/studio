@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--@main--><title>MIGS Simulator</title><!--@/main--><!--@review--><title>laparoscape: total laparoscopic hysterectomy (review)</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="A browser rehearsal of the total laparoscopic hysterectomy, step by step. An early educational prototype shared for review."><!--@/review--><!--@lab--><title>MIGS Simulator lab: retroperitoneal ureter dissection</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="A free-play physics lab: a right retroperitoneal ureter dissection on tissue that tents, parts and bleeds. An early educational prototype."><!--@/lab-->
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* layout: theatre monitor on the left, a narrow instruction rail on the right; one dark visual world, by choice */
+  color-scheme: dark;
+  --bg:#0a0f13; --panel:#111920; --panel-2:#17222a; --line:#22323c;
+  --text:#dfe8ec; --muted:#8799a4; --accent:#43c6c0; --accent-ink:#06211f;
+  --warn:#f0b24a; --crit:#ef5a56; --ok:#5fcf8e;
+  --display:"Barlow Condensed","Arial Narrow",sans-serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font:14px/1.45 var(--body);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,.pad:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+kbd{font:500 11px var(--mono);padding:1px 5px;border:1px solid var(--line);border-radius:4px;color:var(--muted);background:var(--bg)}
+#app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;padding:9px 16px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:baseline;gap:12px;min-width:0}
+.brand h1{margin:0;font:600 22px/1 var(--display);letter-spacing:.04em;text-transform:uppercase}
+.brand p{margin:0;color:var(--muted);font-size:13px}
+.bar-ctl{display:flex;gap:6px;flex-wrap:wrap}
+.tog,.ghost{background:transparent;border:1px solid var(--line);border-radius:6px;padding:5px 10px;font-size:13px;color:var(--muted)}
+.tog.on{color:var(--text);border-color:var(--accent);box-shadow:inset 0 -2px 0 var(--accent)}
+.ghost:hover,.tog:hover,.sel:hover{color:var(--text);border-color:#35505e}
+.sel{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 8px;font:inherit;font-size:13px;color:var(--muted)}
+.view.post #haze,.view.post .vignette{display:none}
+.mousepanel .btnrow{flex-wrap:wrap}.mousepanel .tog{font-size:12.5px;padding:4px 9px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 352px;min-height:0}
+.stage{display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0;padding:12px 0 12px 16px}
+.view{position:relative;flex:1;min-height:260px;border-radius:8px;overflow:hidden;background:#050101;border:1px solid #000;cursor:none;touch-action:none;user-select:none}
+.view>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#haze{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 55%,rgba(226,226,232,.9),rgba(196,196,206,.55))}
+.vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 52%,rgba(0,0,0,.62) 100%)}
+.hud{position:absolute;pointer-events:none;display:flex;flex-direction:column;gap:4px;font:500 12px/1.2 var(--mono);letter-spacing:.03em}
+.hud.tl{left:12px;top:10px}.hud.tr{right:12px;top:10px;align-items:flex-end}
+.hudline{background:rgba(6,9,11,.62);padding:4px 8px;border-radius:4px;color:#cfe0e6;white-space:pre}
+.hudline.hot{background:rgba(240,178,74,.92);color:#221402}
+.hudline.dim{opacity:.55}
+.hudline.safe{color:var(--ok)}.hudline.warn{color:var(--warn)}.hudline.crit{color:#fff;background:rgba(190,40,36,.9)}
+.hud .lab{color:var(--muted);margin-right:8px}
+.toast{position:absolute;left:50%;bottom:18px;transform:translate(-50%,8px);max-width:min(560px,86%);padding:8px 14px;border-radius:6px;background:rgba(8,12,15,.88);border-left:3px solid var(--accent);font-size:13.5px;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;text-wrap:balance}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.ok{border-color:var(--ok)}.toast.tech,.toast.near{border-color:var(--warn)}.toast.bleed,.toast.injury{border-color:var(--crit);background:rgba(70,10,10,.92)}
+.modal{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(4,6,8,.62);cursor:default;overflow:auto}
+.sheet{width:min(680px,100%);max-height:100%;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:22px 24px}
+.sheet h2{margin:0 0 4px;font:600 28px/1.05 var(--display);letter-spacing:.03em;text-transform:uppercase;text-wrap:balance}
+.sheet .sub{margin:0 0 14px;color:var(--muted)}
+.cases{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin-bottom:18px}
+.case{display:grid;gap:3px;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.case b{font-weight:600}
+.case span{color:var(--muted);font-size:12.5px}
+.case.on{border-color:var(--accent);background:var(--panel-2);box-shadow:inset 3px 0 0 var(--accent)}
+.sheet h3{margin:16px 0 6px;font:600 13px var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.sheet p{margin:0 0 8px;max-width:64ch}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:5px 18px;margin:0;padding:0;list-style:none;font-size:13.5px}
+.keys li{display:flex;gap:8px;align-items:baseline}.keys b{font-weight:500;color:var(--muted);min-width:118px;flex:none}
+.cta{margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.cta .ghost{padding:9px 14px;color:var(--text)}
+.primary{background:var(--accent);color:var(--accent-ink);border:0;border-radius:6px;padding:10px 18px;font-weight:600}
+.primary:hover{filter:brightness(1.08)}
+.fine{color:var(--muted);font-size:12.5px;max-width:60ch;margin:12px 0 0}
+.tray{display:flex;gap:10px 18px;align-items:stretch;flex-wrap:wrap}
+.tools{display:flex;flex-direction:column;justify-content:center;gap:8px;flex:1;min-width:min(100%,300px)}
+.grp{display:flex;gap:6px;align-items:stretch;flex-wrap:wrap}
+.hand{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 12px;text-align:left;min-width:124px;line-height:1.25}
+.hand small{display:block;color:var(--muted);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase}
+.hand b{font-weight:600}
+.hand.on{border-color:var(--accent);background:var(--panel-2);box-shadow:inset 3px 0 0 var(--accent)}
+.inst{display:flex;align-items:center;gap:7px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+.inst.on{border-color:var(--accent);background:var(--panel-2)}
+.inst:hover,.hand:hover{border-color:#35505e}
+.act{background:var(--panel-2);border:1px solid var(--line);border-radius:6px;padding:6px 12px;display:flex;gap:7px;align-items:center}
+.act:disabled{opacity:.4;cursor:default}
+.side{overflow-y:auto;padding:12px 16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.stepcard{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:8px;padding:14px 16px}
+.eyebrow{display:flex;justify-content:space-between;gap:8px;font:500 11.5px var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.stepcard h2{margin:6px 0 8px;font:600 22px/1.12 var(--display);letter-spacing:.02em;text-wrap:balance}
+.stepcard ol{margin:0 0 10px;padding-left:18px}.stepcard ol li{margin:0 0 5px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.chip{font-size:12.5px;padding:3px 8px 3px 22px;border-radius:99px;border:1px solid var(--line);position:relative;color:var(--muted)}
+.chip::before{content:"";position:absolute;left:8px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;border:1.5px solid currentColor}
+.chip.ok{color:var(--ok);border-color:rgba(95,207,142,.4)}.chip.ok::before{background:currentColor}
+.chip.no{color:var(--warn);border-color:rgba(240,178,74,.4)}
+.chip.crit{color:#fff;background:rgba(190,40,36,.85);border-color:transparent}.chip.crit::before{background:#fff;border-color:#fff}
+.mini{background:transparent;border:1px solid var(--line);border-radius:6px;padding:4px 9px;font-size:12.5px;color:var(--text)}
+.mini:hover{border-color:var(--accent)}
+.prog{display:flex;align-items:center;gap:10px;margin:8px 0}
+.prog .track{flex:1;height:5px;border-radius:3px;background:var(--panel-2);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+.prog span{font:500 12px var(--mono);color:var(--muted);white-space:nowrap}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.pearl{margin:10px 0 0;padding-top:10px;border-top:1px solid var(--line);color:#b9c8cf;font-size:13px}
+.pearl b{display:block;font:500 11.5px var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.block h3,.manip h3{margin:0 0 8px;font:600 12px var(--body);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.manip{display:flex;gap:12px;align-items:stretch}
+.manip h3{margin:0}
+.manip.off{opacity:.38;pointer-events:none}
+.pad{position:relative;flex:none;width:112px;height:112px;border-radius:8px;background:radial-gradient(circle at center,var(--panel-2),var(--panel));border:1px solid var(--line);touch-action:none;cursor:grab}
+.pad::before,.pad::after{content:"";position:absolute;background:var(--line)}
+.pad::before{left:50%;top:8px;bottom:8px;width:1px}.pad::after{top:50%;left:8px;right:8px;height:1px}
+.pad span{position:absolute;font:500 10px var(--mono);letter-spacing:.04em;color:var(--muted);text-transform:uppercase}
+.pad .n{top:4px;left:50%;transform:translateX(-50%)}.pad .s{bottom:4px;left:50%;transform:translateX(-50%)}
+.pad .w{left:5px;top:50%;transform:translateY(-140%)}.pad .e{right:5px;top:50%;transform:translateY(-140%)}
+#knob{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px rgba(67,198,192,.2);left:50%;top:50%;z-index:1}
+#knobTo{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;border:2px dashed var(--accent);box-sizing:border-box;left:50%;top:50%}
+.pushwrap{position:relative;display:block}#pushTo{position:absolute;top:0;bottom:3px;width:0;margin-left:-1px;border-left:2px dashed var(--accent);pointer-events:none}
+.exporow{display:flex;flex-wrap:wrap;gap:6px}#btnPose{padding:3px 9px;font-size:12.5px}
+.manip-r{display:flex;flex-direction:column;justify-content:space-between;gap:6px;width:204px;min-width:0}
+.manip-r label{display:block;font-size:12.5px;color:var(--muted)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.presets{display:flex;flex-wrap:wrap;gap:5px}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
+.metrics div{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+.metrics b{display:block;font:500 16px var(--mono);font-variant-numeric:tabular-nums}
+.metrics span{font-size:11px;color:var(--muted);line-height:1.2;display:block}
+.log{list-style:none;margin:0;padding:0;font-size:12.5px;display:flex;flex-direction:column;gap:4px}
+.log li{padding-left:10px;border-left:2px solid var(--line);color:#b9c8cf}
+.log time{font:500 11px var(--mono);color:var(--muted);margin-right:7px}
+.log .injury,.log .bleed{border-color:var(--crit)}.log .near,.log .tech{border-color:var(--warn)}.log .ok{border-color:var(--ok)}.log .none{border:0;padding:0;color:var(--muted)}
+.checklist h4{margin:10px 0 4px;font:500 11.5px var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.checklist ol{list-style:none;margin:0;padding:0}
+.checklist li{display:flex;gap:8px;align-items:center;padding:2.5px 0;color:var(--muted);font-size:13px}
+.checklist li i{flex:none;width:9px;height:9px;border-radius:50%;border:1.5px solid #3a505c}
+.checklist li.done{color:#9fb1ba}.checklist li.done i{background:var(--ok);border-color:var(--ok)}
+.checklist li.cur{color:var(--text);font-weight:600}.checklist li.cur i{border-color:var(--accent);box-shadow:0 0 0 3px rgba(67,198,192,.22)}
+.db-top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:6px}
+.db-score{font:500 44px/1 var(--mono);font-variant-numeric:tabular-nums}.db-score small{font-size:15px;color:var(--muted)}
+.db-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:4px 22px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:4px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.row b{font:500 13px var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.row.warn b{color:var(--warn)}.row.crit b{color:var(--crit)}.row.ok b{color:var(--ok)}
+.sheet ul{margin:0;padding-left:18px}.sheet ul .good{color:var(--ok)}
+.sheet .log{max-height:150px;overflow:auto}
+.sheet.cal{width:min(860px,100%);display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
+.cal-cam{width:100%;aspect-ratio:4/3;border-radius:8px;background:#05080a;border:1px solid var(--line);display:block}
+.sheet.cal.two{width:min(1020px,100%);grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}
+.cal-views{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;min-width:0}
+.cal-views .cal-cam{grid-column:span 2}
+.cal-views .cal-cam[hidden]{display:none}
+.two .cal-views .cal-cam{grid-column:auto}
+.cal-pick{grid-column:span 2;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 8px;font-size:12.5px;color:var(--mut,#9fb0b8)}
+.cal-pick label{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;align-content:space-between;min-width:0}
+.cal-pick select{background:#0b1418;color:inherit;border:1px solid var(--line);border-radius:6px;padding:5px 6px;font:inherit;width:100%}
+.cal-pick .fine{grid-column:span 2;margin:0}
+.cam-prev[hidden]{display:none}
+.cal-side h2{font-size:26px;margin-top:8px}
+.cal-note{min-height:2.9em;color:var(--warn);font-size:13px;margin:0}
+.cal-pose{display:flex;align-items:center;gap:12px;margin:10px 0 2px;color:var(--mut,#9fb0b8);font-size:12.5px;line-height:1.35}
+.cal-pose canvas{width:112px;height:112px;flex:none;border:1px solid var(--line);border-radius:8px;background:#05080a}
+.cam-video{position:absolute;width:2px;height:2px;opacity:0;pointer-events:none}
+.cam-prevs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin-bottom:8px}
+.cam-prev{width:100%;aspect-ratio:4/3;border-radius:6px;background:#05080a;border:1px solid var(--line);display:block}
+.ht-status{margin:0 0 8px;font-size:13px;color:#b9c8cf}.ht-status.err{color:var(--warn)}
+.tune{font-size:12.5px;color:var(--muted);margin:2px 0 8px}
+.tune summary{cursor:pointer;color:var(--text);font-size:13px;padding:2px 0}
+.tune label{display:block;margin-top:8px}
+.tray-note{margin:0;color:var(--muted);font-size:12px}
+.ghost{white-space:nowrap}
+@media (max-width:700px){.sheet.cal{grid-template-columns:minmax(0,1fr)}}
+#nogl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;color:var(--muted)}
+@media (max-width:940px){
+  html,body{height:auto}
+  #app{height:auto;display:block}
+  main{grid-template-columns:minmax(0,1fr)}
+  .stage{padding:12px 16px 0}
+  .view{flex:none;aspect-ratio:16/11;min-height:0}
+  .side{overflow:visible}
+  .brand p{display:none}
+}
+@media (max-width:520px){.manip-r{width:auto;flex:1}.metrics{grid-template-columns:repeat(2,1fr)}.hand{flex:1 1 124px}.hud{font-size:10.5px}#hudProx{display:none}}
+@media (prefers-reduced-motion:reduce){.toast,.prog i{transition:none}}
+.optrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0 0 8px}.optrow span{min-width:118px;color:var(--muted);font-size:13px}
+.choices{display:flex;flex-direction:column;gap:6px;margin:6px 0}.choices:empty{display:none}
+.choices .mini{text-align:left;padding:7px 10px;font-size:13.5px}
+.choices .ok{border-color:var(--ok);color:var(--ok)}.choices .no{border-color:var(--crit);color:#ffb3b0}.choices .dim{opacity:.45}
+.checklist li.miss i{background:var(--warn);border-color:var(--warn)}
+</style>
+<!--@main--><style>
+/* the anatomy case: nothing is operated on, so the instrument tray, the energy record and the depth controls are put away */
+.anat .tools,.anat .mousepanel,.anat .handpanel,.anat .metrics,.anat #btnHands,.anat .hud.tl,.anat .hud.tr .hudline:nth-child(n+2){display:none}
+.anat .stepcard ol{list-style:none;padding-left:0}
+.anat .checklist li{cursor:pointer}.anat .checklist li:hover{color:var(--text)}
+.axmap{display:none}.anat .axmap{display:flex;gap:12px;align-items:center}
+.axmap canvas{flex:none;width:168px;height:112px;border-radius:8px;border:1px solid var(--line);background:#0a0f12}
+.axmap p{margin:0;max-width:25ch;color:var(--muted);font-size:12.5px}.axmap b{display:block;font:600 12px var(--body);letter-spacing:.09em;text-transform:uppercase;margin-bottom:4px}
+</style><!--@/main-->
+<!--@review--><style>
+/* the review site: its own name, a welcome sheet, and a signature */
+.brand h1{text-transform:none;letter-spacing:.02em}
+.sheet .eyebrow{margin:0 0 8px}
+.sheet .lead{font-size:15.5px;max-width:62ch}
+.asks{margin:0 0 10px;padding-left:20px;display:grid;gap:5px;max-width:66ch}
+.asks li::marker{color:var(--muted)}
+.notice{border:1px solid var(--warn,#c9892b);border-radius:6px;padding:9px 12px;margin:0 0 14px;color:var(--text)}
+.sheet .by{margin:14px 0 0;text-align:right;color:var(--muted);font-size:12px;max-width:none}
+.sheet a{color:var(--accent)}
+#dbCopied{color:var(--muted);font-size:12.5px}
+</style>
+<!--@/review--><!--@lab--><style>
+/* the lab: free play. No manipulator, no guidance, no list of steps */
+.sheet .eyebrow{margin:0 0 8px}
+.sheet .lead{font-size:15.5px;max-width:62ch}
+#manip,#btnGuide,#btnAuto,#btnExpo,.checklist,.pearl,.stepcard .prog{display:none!important}
+.goals{display:grid;gap:4px;margin:0 0 4px;padding:0;list-style:none}
+.goals li{display:flex;gap:8px;align-items:baseline}
+.goals li i{flex:none;width:9px;height:9px;border-radius:50%;border:1.5px solid var(--muted);transform:translateY(1px)}
+.goals li.done i{background:var(--ok,#5fcf8e);border-color:var(--ok,#5fcf8e)}
+.goals li small{color:var(--muted)}
+</style>
+<!--@/lab--></head>
+<body>
+<div id="app">
+  <header class="bar">
+    <div class="brand"><!--@main--><h1>MIGS Simulator</h1><!--@/main--><!--@review--><h1>__NAME__</h1><!--@/review--><!--@lab--><h1>MIGS Simulator</h1><!--@/lab--><p id="brandSub"></p></div>
+    <div class="bar-ctl">
+      <select id="selQ" class="sel" title="Picture quality. Auto starts at High and steps down if the frame rate drops." aria-label="Picture quality"><option value="auto">Quality: auto</option><option value="high">Quality: high</option><option value="medium">Quality: medium</option><option value="low">Quality: low</option></select>
+<!--@main-->      <button type="button" id="btnHands" class="tog" title="Drive both instruments with your hands through this device's camera">Hand control</button>
+<!--@/main-->      <button type="button" id="btnGuide" class="tog" title="On-screen targets, hover names and ureter distance (G)">Guidance</button>
+      <button type="button" id="btnLabels" class="tog" title="Name the visible anatomy (L)">Labels</button>
+      <button type="button" id="btnSound" class="tog" title="Generator tones and alerts (M)">Sound</button>
+      <button type="button" id="btnRestart" class="ghost">Restart case</button>
+    </div>
+  </header>
+  <main>
+    <section class="stage">
+      <div id="view" class="view">
+        <canvas id="gl"></canvas>
+        <div id="haze"></div>
+        <div class="vignette"></div>
+        <canvas id="ov"></canvas>
+        <div class="hud tl"><div class="hudline dim" id="hudDevL">L  GRASPER  OPEN</div><div class="hudline" id="hudDevR">R  BIPOLAR  READY</div><div class="hudline" id="hudProx" hidden></div></div>
+        <div class="hud tr">
+          <div class="hudline"><span class="lab">TIME</span><span id="hudT">0:00</span></div>
+          <div class="hudline"><span class="lab">EBL</span><span id="hudEBL">0 mL</span></div>
+          <div class="hudline"><span class="lab">CO2</span><span id="hudP">15 mmHg</span></div>
+        </div>
+        <div id="toast" class="toast" role="status" aria-live="polite"></div>
+        <div id="nogl" hidden>This simulator needs WebGL, which is not available in this browser.</div>
+        <div id="startCard" class="modal">
+<!--@main-->          <div class="sheet">
+            <div class="cases" id="caseList" role="radiogroup" aria-label="Choose a case"></div>
+            <h2 id="caseTitle"></h2>
+            <p class="sub" id="caseSub"></p>
+            <div id="caseBrief"></div>
+            <div id="caseOpts"></div>
+            <div class="cta"><button type="button" class="primary" id="btnBeginHands">Begin with hand control</button><button type="button" class="ghost" id="btnBegin">Begin with the mouse</button></div>
+            <div id="helpCase" hidden><h3>Controls</h3><ul class="keys" id="helpKeys"></ul></div>
+            <div id="helpStd">
+            <p class="fine">Hand control uses this device's camera. The video is analysed in your browser and is never recorded or sent anywhere. A short calibration learns directions and your pinch from your own movements, for whichever cameras you use.</p>
+            <h3>With your hands</h3>
+            <ul class="keys">
+              <li><b>Move a hand</b><span>Its instrument follows. Both work at once.</span></li>
+              <li><b>Two cameras</b><span>A second camera, higher and looking down, adds depth: push forward to go in</span></li>
+              <li><b>One camera</b><span>The tip follows the tissue under it, so depth takes care of itself</span></li>
+              <li><b>Pinch</b><span>Thumb to first two fingers: grasp and hold, seal, cut with the hook, aspirate, place a bite</span></li>
+              <li><b>Pinch again</b><span>On a sealed pedicle, after relaxing: fires the cut blade</span></li>
+              <li><b>Open hand flat</b><span>Clutch: that instrument holds still until you curl the hand again</span></li>
+            </ul>
+            <h3>With the mouse</h3>
+            <ul class="keys">
+              <li><b>Move</b><span>Swings the selected instrument about its port</span></li>
+              <li><b>Wheel</b><span>Slides it in and out along its shaft. It works only where its tip touches tissue.</span></li>
+              <li><b>Click, hold</b><span>Grasp, seal, cut with the hook, aspirate, place a bite</span></li>
+              <li><b>Right-click</b><span>Fires the bipolar cut blade</span></li>
+              <li><b>Space or X</b><span>Switch hands; the other holds its position</span></li>
+              <li><b>Esc</b><span>Frees the cursor for the panels. Click the picture to take the instruments again.</span></li>
+            </ul>
+            <h3>Keyboard, either way</h3>
+            <ul class="keys">
+              <li><b id="keyNums">1 to 5</b><span>Change the selected hand's instrument</span></li>
+              <li><b>W A S D, Q E</b><span>Uterine manipulator: tilt, deviate, push cephalad</span></li>
+              <li><b>C</b><span>Cut blade</span></li>
+              <li><b>+ and &minus;, arrows</b><span>Advance and aim the scope</span></li>
+            </ul>
+            </div>
+            <p class="fine">An educational rehearsal tool with simplified anatomy and tissue behaviour. It is not a validated assessment and does not replace supervised training.</p>
+          </div>
+<!--@/main--><!--@review-->          <div class="sheet">
+            <div class="eyebrow"><span>__LABEL__</span><span>shared for colleague feedback</span></div>
+            <div class="cases" id="caseList" role="radiogroup" aria-label="Choose a case"></div>
+            <p class="notice" id="touchNote" hidden>This needs a computer with a keyboard and a mouse or trackpad. It will not work properly on a phone or a tablet.</p>
+            <h2 id="caseTitle"></h2>
+            <p class="lead">A rehearsal of the operation in your browser, step by step, built for learners. Please play it through once and tell me what you would change before it goes to them.</p>
+            <p class="sub" id="caseSub"></p>
+            <div id="caseBrief"></div>
+            <div id="caseOpts"></div>
+            <div class="cta"><button type="button" class="primary" id="btnBegin">Begin</button><span class="fine" style="margin:0">Allow about 20 minutes the first time. A mouse is recommended; a trackpad also works.</span></div>
+            <div id="helpCase" hidden><h3>Controls</h3><ul class="keys" id="helpKeys"></ul></div>
+            <div id="helpStd">
+            <h3>Controls</h3>
+            <ul class="keys">
+              <li><b>Move</b><span>Swings the selected instrument about its port</span></li>
+              <li><b>Wheel</b><span>Slides it in and out along its shaft (two fingers on a trackpad). It works only where its tip touches tissue.</span></li>
+              <li><b>Click, hold</b><span>Grasp, seal, cut with the hook, aspirate, place a bite</span></li>
+              <li><b>Right-click or C</b><span>Fires the bipolar cut blade</span></li>
+              <li><b>Space or X</b><span>Switch hands; the other holds its position</span></li>
+              <li><b>Esc</b><span>Frees the cursor for the panels. Click the picture to take the instruments again.</span></li>
+              <li><b id="keyNums">1 to 5</b><span>Change the selected hand's instrument</span></li>
+              <li><b>W A S D, Q E</b><span>Uterine manipulator: tilt, deviate, push cephalad</span></li>
+              <li><b>+ and &minus;, arrows</b><span>Advance and aim the scope</span></li>
+              <li><b>Auto depth</b><span>A switch in the panel on the right: the tip follows the tissue and the wheel moves the scope. It starts off.</span></li>
+            </ul>
+            </div>
+            <h3>What I would like to know</h3>
+            <ol class="asks">__ASKS__</ol>
+            <p>Send your thoughts to <a href="mailto:__EMAIL__?subject=laparoscape%20__LABELQ__%20feedback">__EMAIL__</a>. The step number at the top of the right-hand panel (Step 8 of 21) tells me where you were. At the end of the case, <b>Copy my results</b> puts these questions and your score, timings and event log on the clipboard to paste into the email.</p>
+            <p class="fine">An early educational prototype with simplified anatomy and tissue behaviour. It has not been validated, it is not an assessment, and it is not for patient care. Nothing you do in it is recorded or sent anywhere.</p>
+            <p class="by">__BY__</p>
+          </div>
+<!--@/review--><!--@lab-->          <div class="sheet">
+            <div class="eyebrow"><span>__LABEL__</span><span>physics lab, free play</span></div>
+            <div class="cases" id="caseList" role="radiogroup" aria-label="Choose a case"></div>
+            <h2 id="caseTitle"></h2>
+            <p class="lead">A free dissection on tissue that tents, parts, tears and bleeds. There are no steps and no prompts: you choose where to open and how to dissect, and the debrief reports what you did.</p>
+            <p class="sub" id="caseSub"></p>
+            <div id="caseBrief"></div>
+            <div id="caseOpts"></div>
+            <div class="cta"><button type="button" class="primary" id="btnBegin">Begin</button><span class="fine" style="margin:0">A mouse with a wheel is recommended. End the dissection with the button in the panel on the right.</span></div>
+            <div id="helpCase" hidden><ul class="keys" id="helpKeys"></ul></div>
+            <div id="helpStd">
+            <h3>Instruments</h3>
+            <ul class="keys" style="grid-template-columns:1fr">
+              <li><b>Maryland dissector</b><span>A click closes the jaws and a second click opens them. Closed on tissue, it holds. Opened inside loose tissue, it spreads.</span></li>
+              <li><b>Advanced bipolar</b><span>A quick click closes or opens the jaws with no energy, so it dissects bluntly. Hold the click to coagulate what is in the jaws. Right-click or C fires the blade through closed jaws.</span></li>
+              <li><b>Suction</b><span>Hold to aspirate blood. The tip also dissects bluntly.</span></li>
+            </ul>
+            <h3>Controls</h3>
+            <ul class="keys">
+              <li><b>Move</b><span>Swings the selected instrument about its port</span></li>
+              <li><b>Wheel</b><span>Slides it in and out along its shaft (two fingers on a trackpad)</span></li>
+              <li><b>Space or X</b><span>Switch hands. The other hand holds its position and keeps what it has grasped.</span></li>
+              <li><b>Esc</b><span>Frees the cursor for the panels. Click the picture to take the instruments again.</span></li>
+              <li><b id="keyNums">1 to 3</b><span>Change the selected hand's instrument</span></li>
+              <li><b>+ and &minus;, arrows</b><span>Advance and aim the scope. Here it goes in close.</span></li>
+              <li><b>L</b><span>Anatomy labels. Every structure and space is named: grey while it is still covered, white once you have uncovered it.</span></li>
+            </ul>
+            </div>
+            <p class="fine">An early educational prototype with simplified anatomy and tissue behaviour. It has not been validated, it is not an assessment, and it is not for patient care. Nothing you do in it is recorded or sent anywhere.</p>
+          </div>
+<!--@/lab-->        </div>
+<!--@main-->        <div id="calModal" class="modal" hidden>
+          <div class="sheet cal" id="calSheet">
+            <div class="cal-views">
+              <canvas id="calCanvas" class="cal-cam"></canvas>
+              <canvas id="calCanvas2" class="cal-cam" hidden></canvas>
+              <div class="cal-pick">
+                <label for="camSelA">Camera in front of you<select id="camSelA"></select></label>
+                <label for="camSelB">Second camera, higher and looking down<select id="camSelB"></select></label>
+                <p class="fine" id="camHint"></p>
+              </div>
+            </div>
+            <div class="cal-side">
+              <div class="eyebrow"><span>Hand control setup</span><span id="calCount"></span></div>
+              <h2 id="calTitle">Getting ready</h2>
+              <p id="calText"></p>
+              <div class="cal-pose" id="calPoseWrap" hidden><canvas id="calPose"></canvas><span id="calPoseCap"></span></div>
+              <div class="prog"><div class="track"><i id="calBar"></i></div></div>
+              <p class="cal-note" id="calNote"></p>
+              <div class="cta">
+                <button type="button" class="primary" id="calSaved" hidden>Use my last calibration</button>
+                <button type="button" class="ghost" id="calRetry" hidden>Try again</button>
+                <button type="button" class="ghost" id="calRedo" hidden>Start over</button>
+                <button type="button" class="ghost" id="calStd" hidden>Skip: standard webcam</button>
+                <button type="button" class="ghost" id="calCancel">Use the mouse instead</button>
+              </div>
+              <p class="fine">Each preview is mirrored, like a mirror. Once it knows your hands, the right is drawn in amber and the left in teal.</p>
+            </div>
+          </div>
+        </div>
+        <video id="camVideo" class="cam-video" playsinline muted></video><video id="camVideo2" class="cam-video" playsinline muted></video>
+<!--@/main-->        <div id="debrief" class="modal" hidden>
+          <div class="sheet">
+            <div class="db-top"><div><h2 id="dbTitle">Case debrief</h2><p class="sub" id="dbGrade" style="margin:0"></p></div><div class="db-score"><span id="dbScore">0</span><small> / 100</small></div></div>
+            <h3 id="dbH0">Deductions</h3><ul id="dbNotes"></ul>
+            <h3 id="dbH1">Efficiency</h3><div class="db-grid" id="dbA"></div>
+            <h3 id="dbH2">Safety</h3><div class="db-grid" id="dbB"></div>
+            <h3 id="dbH3">Technique</h3><div class="db-grid" id="dbC"></div>
+            <h3>Event log</h3><ul class="log" id="dbLog"></ul>
+            <div class="cta"><button type="button" class="primary" id="dbRestart">Run the case again</button><!--@review--><button type="button" class="ghost" id="dbCopy">Copy my results</button><!--@/review--><button type="button" class="ghost" id="dbClose">Look at the field</button><!--@review--><span id="dbCopied" role="status" aria-live="polite"></span><!--@/review--></div><!--@review-->
+            <h3>Before you go</h3>
+            <p><b>Copy my results</b> puts these questions and your score, timings and event log on the clipboard. Paste it into an email to <a href="mailto:__EMAIL__?subject=laparoscape%20__LABELQ__%20feedback">__EMAIL__</a> and answer what you can.</p>
+            <ol class="asks">__ASKS__</ol><!--@/review-->
+            <p class="fine">The score is a training aid built from this simulator's own rules, not a validated competency measure.</p>
+          </div>
+        </div>
+      </div>
+      <div class="tray">
+        <div class="manip" id="manip">
+          <div class="pad" id="pad" tabindex="0" aria-label="Uterine manipulator: drag to tilt and deviate the uterus" title="Drag to tilt and deviate the uterus (W A S D)">
+            <span class="n">Antevert</span><span class="s">Retrovert</span><span class="w">Pt L</span><span class="e">Pt R</span><div id="knobTo" hidden></div><div id="knob"></div>
+          </div>
+          <div class="manip-r">
+            <h3 id="manipNote">Uterine manipulator</h3>
+            <label for="push"><span id="pushNote">Push cup cephalad</span> <kbd>Q</kbd> <kbd>E</kbd><span class="pushwrap"><input type="range" id="push" min="0" max="100" value="0"><i id="pushTo" hidden></i></span></label>
+            <div class="presets">
+              <button type="button" class="mini" data-pose='{"yaw":0,"pitch":0.17,"push":0}'>Neutral</button>
+              <button type="button" class="mini" data-pose='{"yaw":-0.5}'>Expose right</button>
+              <button type="button" class="mini" data-pose='{"yaw":0.5}'>Expose left</button>
+              <button type="button" class="mini" data-pose='{"pitch":0.85}'>Antevert</button>
+            </div>
+          </div>
+        </div>
+        <div class="tools">
+          <div class="grp">
+            <button type="button" class="hand" id="handL"><small>Left hand</small><b>Grasper</b></button>
+            <button type="button" class="hand on" id="handR"><small>Right hand</small><b>Bipolar</b></button>
+            <button type="button" class="act" id="btnSwitch" title="Switch the active hand">Switch <kbd>Space</kbd></button>
+            <button type="button" class="act" id="btnCut" title="Fire the bipolar cut blade (right-click)">Cut blade <kbd>C</kbd></button>
+          </div>
+          <div class="grp" id="insts"></div>
+          <p class="tray-note" id="trayNote"></p>
+        </div>
+<!--@main-->        <div class="axmap"><canvas id="axMap" width="168" height="112" role="img" aria-label="Map of the pelvis as seen from the port, with a frame round what the picture now shows"></canvas><p><b>Where the scope is looking.</b> The pelvis from the port: her right is on the right. The frame is what the picture shows now.</p></div><!--@/main-->
+      </div>
+    </section>
+    <aside class="side" id="side">
+      <section class="stepcard">
+        <div class="eyebrow"><span id="stepNo">Step 1 of 21</span><span id="stepPhase"></span></div>
+        <h2 id="stepTitle"></h2>
+        <ol id="stepText"></ol>
+        <div class="chips" id="stepChips"></div>
+        <div class="exporow"><button type="button" class="mini" id="btnExpo" hidden>Set this exposure for me</button><button type="button" id="btnPose" class="tog" title="Shows where each step wants the uterus, as a transparent outline to match with the manipulator (U)" hidden>Position guide</button></div>
+        <div class="prog"><div class="track"><i id="stepBar"></i></div><span id="stepProg"></span></div>
+        <div class="choices" id="stepChoices"></div>
+        <div class="btnrow"><button type="button" class="primary" id="stepBtn1" hidden></button><button type="button" class="primary" id="stepBtn2" hidden></button></div>
+        <p class="pearl"><b id="pearlTag">Pearl</b><span id="stepPearl"></span></p>
+      </section>
+      <section class="block mousepanel">
+        <h3>Depth and mouse</h3>
+        <!--@main--><p class="ht-status" id="msNote">Mouse: move to swing the instrument about its port, wheel to slide it in and out. Hands: with two cameras, push forward to go in; with one camera the tip follows the tissue.</p><!--@/main--><!--@review--><p class="ht-status" id="msNote">Move to swing the instrument about its port, wheel to slide it in and out. With Auto depth on, the tip follows the tissue under the pointer and the wheel moves the scope.</p><!--@/review--><!--@lab--><p class="ht-status" id="msNote">Move to swing the instrument about its port, wheel to slide it in and out.</p><!--@/lab-->
+        <div class="btnrow">
+          <button type="button" class="tog" id="btnAuto" title="Mouse only: the tip follows the tissue under the pointer and the wheel moves the scope.">Auto depth</button>
+          <button type="button" class="tog" id="btnFulcrum" title="The tip moves opposite to the mouse, as it does with a real laparoscopic handle outside the abdomen. Mouse only.">Fulcrum effect</button>
+          <button type="button" class="tog" id="btnFlip" title="Swap which way the wheel pushes the instrument in">Reverse wheel</button>
+        </div>
+        <div class="tune"><label for="mWheel">Wheel speed<input type="range" id="mWheel" min="30" max="300" value="100"></label></div>
+      </section>
+<!--@main-->      <section class="block handpanel">
+        <h3>Hand control</h3>
+        <p class="ht-status" id="htStatus">Off. The mouse controls the instruments.</p>
+        <div id="htLive" hidden>
+          <div class="cam-prevs"><canvas id="camPrev" class="cam-prev"></canvas><canvas id="camPrev2" class="cam-prev" hidden></canvas></div>
+          <div class="chips"><span class="chip" id="htL">Left</span><span class="chip" id="htR">Right</span></div>
+          <details class="tune">
+            <summary>Tuning</summary>
+            <label for="tGain">Sensitivity: instrument travel per hand movement<input type="range" id="tGain" min="8" max="45" value="20"></label>
+            <label for="tSmooth">Smoothing: steadier, but slower to follow<input type="range" id="tSmooth" min="0" max="100" value="50"></label>
+            <label for="tPinch">Pinch: right triggers sooner, left needs a firmer pinch<input type="range" id="tPinch" min="-100" max="100" value="0"></label>
+            <label for="tOpen">Clutch: right triggers on a less open hand<input type="range" id="tOpen" min="-100" max="100" value="0"></label>
+          </details>
+        </div>
+        <div class="btnrow"><button type="button" class="mini" id="htOn">Turn on hand control</button><button type="button" class="mini" id="htRecal" hidden>Recalibrate</button><button type="button" class="mini" id="htOff" hidden>Turn off</button></div>
+      </section>
+<!--@/main-->      <section class="block">
+        <h3>Running record</h3>
+        <div class="metrics">
+          <div><b id="mAct">0</b><span>Energy activations</span></div><div><b id="mEnergy">0 s</b><span>Energy time</span></div>
+          <div><b id="mInj">0</b><span>Injuries</span></div><div><b id="mNear">0</b><span>Near misses</span></div>
+        </div>
+        <ul class="log" id="log"></ul>
+      </section>
+      <section class="block checklist" id="checklist"></section>
+    </aside>
+  </main>
+</div>
+<script>
+setTimeout(function () { if (!window.__simBooted) { var n = document.getElementById('nogl'); if (n.hidden) { n.hidden = false; n.textContent = 'The simulator could not start. Check the network connection and reload. It needs a current version of Chrome, Edge, Safari or Firefox.'; } } }, 15000);
+</script>
+<script type="module">
+import * as THREE from './vendor/three.module.min.js';
+/*__JS__*/
+</script>
+</body>
+</html>

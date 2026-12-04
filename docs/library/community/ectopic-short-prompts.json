@@ -1,0 +1,26 @@
+{
+  "format": "laparoscape-recipe/1",
+  "engine": "2.2",
+  "kind": "remix",
+  "base": "ect",
+  "title": "Salpingectomy for a ruptured ectopic: short prompts",
+  "summary": "The simulator's salpingectomy with each step's instructions cut to one line, for a second run.",
+  "authors": ["laparoscape studio (an example)"],
+  "version": "1",
+  "updated": "2026-12-04",
+  "basedOn": { "title": "Laparoscopic salpingectomy, ruptured right tubal ectopic", "by": "the simulator" },
+  "changes": "Each step's instructions are cut to one line and the case description is shortened. The steps, their rules, the pearls and the scoring are the simulator's.",
+  "brief": [
+    "A second run of the ruptured ectopic. The patient and the set-up are the simulator's: 29 years old and 7 weeks from her last period, with a ruptured right tubal pregnancy, about 500 mL of blood and clot in the pelvis, and a tube that is still bleeding.",
+    "This is an example, made to show what a remix built in the studio is. Each step's instructions are cut to one line; the pearls are unchanged."
+  ],
+  "steps": {
+    "asp": { "title": "Clear the blood and clot", "text": ["Aspirate the blood, then hold the suction on the clot over the right adnexa until it clears."] },
+    "ident": { "text": ["Hold an instrument tip beside the uterus, the pregnancy and the left tube to mark each. No click is needed."] },
+    "lift": { "text": ["With the grasper in your other hand, take the tube beside the pregnancy, not the pregnancy itself, and lift it."] },
+    "meso": { "text": ["Keep the tube lifted. Seal, then cut, four bites of mesosalpinx just under the tube, from the fimbrial end to the cornu."] },
+    "isth": { "text": ["Seal the isthmus about 1 cm from the cornu, then cut through the seal. Keep hold of the tube."] },
+    "bag": { "text": ["Bag the tube and bring it out through the umbilical port."] },
+    "final": { "text": ["Lower the pressure to 8 mmHg, control any ooze away from the ovary, then irrigate and aspirate until the pelvis is dry."] }
+  }
+}

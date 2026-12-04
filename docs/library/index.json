@@ -1,0 +1,28 @@
+[
+ {
+  "ref": "community/ectopic-short-prompts",
+  "tier": "community",
+  "kind": "remix",
+  "base": "ect",
+  "title": "Salpingectomy for a ruptured ectopic: short prompts",
+  "summary": "The simulator's salpingectomy with each step's instructions cut to one line, for a second run.",
+  "authors": [
+   "laparoscape studio (an example)"
+  ],
+  "version": "1",
+  "updated": "2026-12-04"
+ },
+ {
+  "ref": "community/ureter-at-hysterectomy",
+  "tier": "community",
+  "kind": "lesson",
+  "base": "anat",
+  "title": "The ureter at hysterectomy",
+  "summary": "A walk along the pelvic ureter, from the brim to the bladder, stopping where it is injured.",
+  "authors": [
+   "laparoscape studio (an example)"
+  ],
+  "version": "1",
+  "updated": "2026-12-04"
+ }
+]

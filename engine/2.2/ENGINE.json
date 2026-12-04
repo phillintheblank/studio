@@ -1,0 +1,33 @@
+{
+ "build": "2.2",
+ "from": "https://github.com/phillintheblank/tlh",
+ "branch": "checkpoint/v2.2-cul-de-sac-sheet",
+ "commit": "7286d67241b9ebb8de9d5be57d4e4d3cf1b886be",
+ "left out": "src/js/08-hands.js (hand control); js/08-hands-off.js is src/review/08-hands-off.js, the engine's own stand-in for it",
+ "files": {
+  "js/00-util.js": "6bd1b59ffbb71e75b35919b2c493fca0f4c0ffc915848ce9d4679b69dba6890f",
+  "js/01-scene.js": "911cc85b9238fc8504277179367d881ca3ea4bf15d6840bc8d360dbeb8b592c5",
+  "js/02-post.js": "84c7f4e42261cfe90534a3e12cfeffb5e0414f36b66bb697d7ded66c224adca7",
+  "js/03-materials.js": "5faf2f5cd2dd4c21fad1d1a9dfdf8254d5754482895c4e7ace87c542fe88c468",
+  "js/04-anatomy.js": "0a6dca38b2f882cb7e0c6cca260eb48990c45e0c3824f684ccc780cf9e47c215",
+  "js/04b-retro.js": "0f0b9b16ae269e9483982206daf7648b7b3715eb5971986b09fb6ea452634395",
+  "js/05-instruments.js": "dd4960fdb16c84342de765d117228c8fc8d4c4372531e48bd2d8e1ed7bee72a8",
+  "js/06-steps.js": "a1092664c6ac3972d89b4e967f08ed4a998e67fcf104b1a86334b47907640202",
+  "js/06a-hysterectomy.js": "6f4b5356c15b8ee15cde2e9e2c0c5369ed3c612732c0c0e3629ccf5913f41ad9",
+  "js/06b-myomectomy.js": "74cb7e5c7ab69caf53fbcd018642d31b9100851870d02066f352ef3548fc2961",
+  "js/06c-ectopic.js": "5823be62e38280c8290d3b3f64808c91072afa15f73ad983dde6c4c0b17915f9",
+  "js/06d-cystectomy.js": "424ba95b71aecbdf68b9c8d8773f317d68bfeba33dc209d318720f19c53f26d8",
+  "js/06e-supracervical.js": "91a46c0d357e8b85e057bf923ece060cab22748a52586c71c6a8a90a46efb7c9",
+  "js/06f-sacrocolpopexy.js": "ccbc9a4d059dee5f59375b47f6631ee6f2d29e495e118bce6e3a154875286b4a",
+  "js/06g-anatomy.js": "f295b471523e5f28623209247164ed0acd021bdcb61de6b1dc6031f20366253e",
+  "js/06h-pathology.js": "87f034e00f9c8c24492028cfd95e3052026e26456d919d87ba82b796e36b8a6b",
+  "js/06z-cases.js": "27748a5fdde78f1a45bbb1b4d3086a9eb4ff2df7b60dd32532bc73846c196d38",
+  "js/07-ui.js": "3f518ec1d40eb097fdae6b530eb3e5ffba4911a8d2c7827b6225c9fb244d1ead",
+  "js/09-main.js": "a7624a9e7852bdccde04c784f03885da81b36d360f1e8ae4749b12bef48703f7",
+  "js/08-hands-off.js": "114b4cde96ff95ef1ebd6093e3fc66ad1cd7d11fe81f4483edbcf4108c8e5258",
+  "template.html": "468d784283077dd0af16d4aea9db11fbda6002e21d45a8ecf5193c1d23259574"
+ },
+ "vendor": {
+  "docs/vendor/three.module.min.js": "ccf5fbb596958fef03e81d631b3316730d9146d0d1cb6a4e99b1fd2388cef573"
+ }
+}

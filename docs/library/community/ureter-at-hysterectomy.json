@@ -1,0 +1,28 @@
+{
+  "format": "laparoscape-recipe/1",
+  "engine": "2.2",
+  "kind": "lesson",
+  "base": "anat",
+  "title": "The ureter at hysterectomy",
+  "summary": "A walk along the pelvic ureter, from the brim to the bladder, stopping where it is injured.",
+  "authors": ["laparoscape studio (an example)"],
+  "version": "1",
+  "updated": "2026-12-04",
+  "basedOn": { "title": "Pelvic anatomy", "by": "the simulator" },
+  "changes": "Nine of the simulator's 54 structures in an order of their own, with an introduction, one new name and two rewritten notes. The other words are the simulator's.",
+  "intro": [
+    "A short walk along the pelvic ureter, from the brim to the bladder, stopping at the three places it is injured in gynecologic surgery.",
+    "This is an example, made to show what a lesson built in the studio is. Its stops and their order were chosen for it; the words at most of them are the simulator's own."
+  ],
+  "stops": [
+    { "structure": "bif", "side": "R" },
+    { "structure": "urbrim", "side": "R" },
+    { "structure": "ip", "side": "R", "name": "Infundibulopelvic ligament, with the ovarian vessels", "why": "When the ovaries are removed at hysterectomy, this is the ligament that is sealed and divided. The ureter crosses the brim just medial to it and beneath it: see the ureter, or open the peritoneum and find it, before the ligament is sealed." },
+    { "structure": "urbrim", "side": "L" },
+    { "structure": "urwall", "side": "R" },
+    { "structure": "ua", "side": "R" },
+    { "structure": "urua", "side": "R", "find": ["Follow the ureter down the sidewall until the uterine artery crosses over it, beside the cervix.", "The peritoneum of the sidewall is opened here as a window. Press P to put it back and see how little of this shows at the surface."] },
+    { "structure": "urtun", "side": "R" },
+    { "structure": "usl" }
+  ]
+}

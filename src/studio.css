@@ -1,0 +1,28 @@
+/* the studio: its name, a recipe's card on the start sheet, the tiers, and the library's list */
+.brand h1{text-transform:none;letter-spacing:.02em}
+.sheet .eyebrow{margin:0 0 10px}
+.sheet a{color:var(--accent)}
+.tier{flex:none;align-self:center;font:500 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:4px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.tier.official{color:var(--accent-ink);background:var(--accent);border-color:var(--accent)}
+.tier.reviewed{color:var(--ok);border-color:var(--ok)}
+.tier.validated{color:#06210f;background:var(--ok);border-color:var(--ok)}
+.tier.community{color:var(--warn);border-color:rgba(240,178,74,.55);border-style:dashed}
+.rcp{margin:0 0 8px}
+.recipe .rcp{margin:0 0 16px;padding:0 0 14px;border-bottom:1px solid var(--line)}
+.rcp-head{display:flex;gap:10px;align-items:center;margin:0 0 8px}
+.rcp-kind{color:var(--muted);font-size:13px}
+.rcp p{max-width:none}
+.rcp .rcp-by{margin:0 0 4px;font-weight:500}
+.rcp .rcp-line{margin:0 0 4px;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.rcp .rcp-tier{margin:6px 0 0;color:var(--muted);font-size:12.5px}
+.rcp .cta{margin-top:10px;gap:8px}
+.rcp .cta a.mini{text-decoration:none;color:var(--text)}
+.rcp-said{color:var(--muted);font-size:12.5px}
+.rcp-url{width:100%;margin-top:8px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;font:12px var(--mono);padding:7px 8px}
+.notice{border:1px solid var(--warn);border-radius:6px;padding:9px 12px;margin:0 0 12px}
+.lib{display:grid;gap:6px}
+.lib-row{display:flex;gap:12px;align-items:center;text-decoration:none;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 12px}
+.lib-row:hover{border-color:var(--accent)}
+.lib-row b{display:block;font-weight:600}
+.lib-row small{display:block;color:var(--muted);font-size:12.5px}
+.recipe #caseList{display:none}
